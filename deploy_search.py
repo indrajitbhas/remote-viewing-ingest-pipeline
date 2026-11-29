@@ -43,6 +43,7 @@ PLACEHOLDERS: dict[str, tuple[str, str | None]] = {
     "AOAI_ENDPOINT": ("AZURE_OPENAI_ENDPOINT", None),
     "EMBEDDING_DEPLOYMENT": ("AZURE_OPENAI_EMBEDDING_DEPLOYMENT", "text-embedding-3-small"),
     "EMBEDDING_MODEL": ("AZURE_OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"),
+    "AISERVICES_ENDPOINT": ("AZURE_AI_SERVICES_ENDPOINT", None),
 }
 
 # (collection, file, placeholder holding the object name)
@@ -70,14 +71,17 @@ def normalize_endpoint(value: str, env: str) -> str:
 
 
 def resolve_values() -> dict[str, str]:
-    values, missing = {}, []
+    values = {}
     for token, (env, default) in PLACEHOLDERS.items():
         value = (os.getenv(env) or default or "").strip()
-        if not value:
-            missing.append(env)
         if token.endswith("ENDPOINT") and value:
             value = normalize_endpoint(value, env)
         values[token] = value
+    if not values["AISERVICES_ENDPOINT"] and values["AOAI_ENDPOINT"]:
+        subdomain = (urlsplit(values["AOAI_ENDPOINT"]).hostname or "").split(".")[0]
+        if subdomain:
+            values["AISERVICES_ENDPOINT"] = f"https://{subdomain}.cognitiveservices.azure.com"
+    missing = [env for token, (env, _) in PLACEHOLDERS.items() if not values[token]]
     if missing:
         raise ValueError(f"Missing environment variables: {', '.join(missing)}")
     return values

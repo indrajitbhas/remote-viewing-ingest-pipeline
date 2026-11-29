@@ -96,6 +96,12 @@
       ]
     }
   ],
+  "cognitiveServices": {
+    "@odata.type": "#Microsoft.Azure.Search.AIServicesByIdentity",
+    "description": "foundryForAll - bills built-in skill execution",
+    "subdomainUrl": "__AISERVICES_ENDPOINT__",
+    "identity": null
+  },
   "indexProjections": {
     "selectors": [
       {
